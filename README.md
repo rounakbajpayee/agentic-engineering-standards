@@ -60,12 +60,17 @@ Copy the formatted prompt template inside `system_prompt.md` and paste it direct
 
 To keep the core standards clean and reusable for the public, they are written to refer to abstract environment tiers (`LOCAL_PRIVATE`, `EDGE_PUBLIC`, `CLOUD_SAAS`). 
 
-To map your specific tools (e.g. Traefik, Tailscale, Docker limits, restic backups) to these tiers:
-1. Copy the example profile:
+To map your specific tools (e.g. Traefik, Tailscale, Docker services, backups) to these tiers:
+1. Run the local discovery script to auto-generate your active profile from your running Tailscale configuration and Docker compose service mappings:
+   ```bash
+   python scripts/discover_homelab.py
+   ```
+   This will scan sibling workspaces and build your active local profile at `profiles/homelab.md`.
+2. Alternatively, copy the example template to construct your own manually:
    ```bash
    cp profiles/homelab.md.example profiles/homelab.md
    ```
-2. Edit `profiles/homelab.md` to match your infrastructure. The `.gitignore` is configured to prevent your private `profiles/homelab.md` file from ever being committed to your public Git history.
+The `.gitignore` is configured to prevent your private `profiles/homelab.md` file from ever being committed to your public Git history, keeping your host details secure.
 
 ---
 

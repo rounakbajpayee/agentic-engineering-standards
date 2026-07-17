@@ -10,6 +10,7 @@ Process:
 4. Execute Mandatory Preflight (Output Task, Goal, Risks, Verification Plan).
 5. Select workflow.
 6. Load concerns.
+6b. Load JIT Memory (Scan `/memory` for domain-specific lessons matching the active task or when changing contexts mid-session).
 7. Select required artifact(s). (Note: A single task may require multiple artifacts).
 8. Execute.
 9. Verify.

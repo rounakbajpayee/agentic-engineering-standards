@@ -13,7 +13,9 @@ db.lock
 *.sln
 *.swp
 
-# Local/Private profiles (users can copy .example to make their own private rules)
+# Local/Private profiles & memory (users can copy .example to make their own private rules)
 profiles/homelab.md
 profiles/*
 !profiles/*.example
+memory/*
+!memory/*.example

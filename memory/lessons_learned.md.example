@@ -1,0 +1,21 @@
+# Lessons Learned (Example)
+
+This directory acts as the agent's long-term memory vault. It tracks lessons learned, post-mortems, and workspace-specific corrections. Active files are git-ignored to prevent polluting public repos, but examples can be shared.
+
+---
+
+## Example Lesson Log
+
+### Python 3.13 SQLite Connection Mocking
+- **Context**: Running database tests in a Python 3.13 environment.
+- **Failure Mode**: Mocking `.close()` and `.commit()` directly on sqlite3 connections throws read-only attribute exceptions in Python 3.13.
+- **Correction**: Wrap the connection in a proxy wrapper object (`ConnectionProxy`) that delegates calls to the real connection, and mock the wrapper instead of the raw connection.
+- **Prevention Rule**: When mocking SQLite connections under Python 3.13+, always use a proxy wrapper class to mock connection lifecycle hooks rather than mocking native attributes directly.
+
+---
+
+### Docker Ephemeral Starvation
+- **Context**: Multi-container deployments on shared homelab hosts.
+- **Failure Mode**: Unbounded container memory caps cause host-level resource exhaustion, leading to OOM crashes of neighboring database containers.
+- **Correction**: Define strict memory limits and CPU constraints (`deploy.resources.limits`) inside `docker-compose.yml` for all service entries.
+- **Prevention Rule**: Never deploy a container to a shared host without explicit, size-capped resource limits.
