@@ -109,8 +109,8 @@ Environment scope applies to all rules below:
 ## Tier 3: Advanced (Optional Active Defense)
 
 ### Cyber Deception Framework
-- `CLOUD_SAAS` & `HOMELAB_PUBLIC`: Expose fake vulnerability paths (e.g., `/wp-admin`, `/.env`) configured to trigger an immediate edge-level IP ban.
+- `CLOUD_SAAS` & `EDGE_PUBLIC`: Expose fake vulnerability paths (e.g., `/wp-admin`, `/.env`) configured to trigger an immediate edge-level IP ban.
 - Plant Canary Tokens inside container file paths to alert on filesystem breach.
 
 ### Edge Triage
-- `CLOUD_SAAS` & `HOMELAB_PUBLIC`: Enforce geographic ASN blocking and trigger silent CAPTCHAs or challenges at the Cloudflare edge for traffic originating from known cloud-hosting datacenter networks (AWS, Linode, DigitalOcean) to neutralize automated scanners.
+- `CLOUD_SAAS` & `EDGE_PUBLIC`: Enforce geographic ASN blocking and trigger silent CAPTCHAs or challenges at the proxy/CDN edge for traffic originating from known cloud-hosting datacenter networks (AWS, Linode, DigitalOcean) to neutralize automated scanners.
