@@ -1,0 +1,36 @@
+- `[x]` **1. Naming & Repository Setup**
+  - `[x]` Finalize the name of the skill / repository ("Agentic Engineering Standards").
+  - `[x]` Create `.gitignore` to ignore editor files and any private files.
+- `[x]` **2. Core Standards Generalization**
+  - `[x]` Create the `/core` directory.
+  - `[x]` Move `ENGINEERING_STANDARD.md`, `COORDINATOR.md`, and `REPOSITORY_DISCOVERY.md` to `/core`.
+  - `[x]` Move `/concerns` and `/workflows` to `/core`.
+  - `[x]` Audit and update `/core/ENGINEERING_STANDARD.md` to refer to abstract tiers.
+  - `[x]` Audit and update `/core/concerns/security.md` to remove tool-specific references.
+  - `[x]` Audit and update `/core/workflows/operations.md` to remove tool-specific references.
+- `[x]` **3. Extract Homelab Profile**
+  - `[x]` Create `profiles/homelab.md.example` containing your concrete homelab specs (Traefik, Tailscale, Authelia, restic, Backblaze B2).
+  - `[x]` Copy to local `profiles/homelab.md` (which is excluded from Git tracking via `.gitignore`).
+- `[x]` **4. Provider-Agnostic Adapters**
+  - `[x]` Create Gemini Skill entrypoint `SKILL.md`.
+  - `[x]` Create Cursor adapter `.cursorrules`.
+  - `[x]` Create Windsurf adapter `.windsurfrules`.
+  - `[x]` Create GitHub Copilot adapter `.github/copilot-instructions.md`.
+  - `[x]` Create general adapter `system_prompt.md`.
+- `[x]` **5. Release Infrastructure**
+  - `[x]` Create a professional open-source `LICENSE` (MIT).
+  - `[x]` Create a comprehensive `README.md` at the root explaining how to import these rules in Cursor, Windsurf, Copilot, and Gemini.
+  - `[x]` Verify all relative documentation links.
+  - `[x]` Update workspace `AGENTS.md` instructions to resolve restructured core standard paths.
+- `[x]` **6. Git Pre-Commit Hook Enforcement**
+  - `[x]` Create `scripts/pre_commit_preflight.py` to inspect staged changes and block commit if preflight is missing.
+  - `[x]` Create `scripts/install_hooks.py` to set up the hook locally.
+- `[x]` **7. Dynamic Homelab Profile Discovery**
+  - `[x]` Create `scripts/discover_homelab.py` to auto-detect Tailscale, Docker, and Traefik config.
+  - `[x]` Integrate instructions in `README.md` and `SKILL.md` so agents know they can execute this script.
+- `[x]` **8. Agentic Memory Vault (Self-Correction)**
+  - `[x]` Update `core/COORDINATOR.md` with JIT memory loading hooks.
+  - `[x]` Create `core/workflows/learning.md` to instruct agents on JIT loading and pruning.
+  - `[x]` Create `/memory/lessons_learned.md.example` as a template.
+  - `[x]` Update `.gitignore` to ignore active `/memory` records but track examples.
+  - `[x]` Update all provider adapters to support dynamic contextual loading.

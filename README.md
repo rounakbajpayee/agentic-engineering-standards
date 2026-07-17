@@ -51,7 +51,13 @@ git clone https://github.com/your-username/agentic-engineering-standards.git ~/.
 ```
 Gemini will automatically discover the skill and load it when the standards trigger is matched.
 
-### 5. Claude Projects / Custom GPTs / LLM API Tiers
+### 5. Claude Desktop App (Local Agent Mode)
+Import the pre-packaged skill directly into Claude Desktop:
+1. Open Claude Desktop.
+2. Open the Skill Manager (Manage Skills) in the app settings.
+3. Click "Install Skill" and select the `agentic-engineering-standards.skill` file located at the root of this repository.
+
+### 6. Claude Projects / Custom GPTs / LLM API Tiers
 Copy the formatted prompt template inside `system_prompt.md` and paste it directly into the system instructions or project instructions.
 
 ---

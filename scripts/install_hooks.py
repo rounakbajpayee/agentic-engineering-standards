@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import os
-import shutil
 import stat
 import sys
 
@@ -14,17 +13,29 @@ def install_hook():
     if not os.path.exists(hooks_dir):
         os.makedirs(hooks_dir)
 
-    source_path = os.path.join("scripts", "pre_commit_preflight.py")
     target_path = os.path.join(hooks_dir, "pre-commit")
 
-    if not os.path.exists(source_path):
-        print(f"Error: Source hook script not found at {source_path}", file=sys.stderr)
-        return False
+    # Shell script wrapper that handles Windows python stubs and finds a working interpreter
+    hook_content = """#!/bin/sh
+
+# Find a working Python interpreter, ignoring the Windows Store stub that fails execution
+if command -v python3 >/dev/null 2>&1 && python3 -c "import sys" >/dev/null 2>&1; then
+  python3 scripts/pre_commit_preflight.py "$@"
+elif command -v python >/dev/null 2>&1 && python -c "import sys" >/dev/null 2>&1; then
+  python scripts/pre_commit_preflight.py "$@"
+elif command -v py >/dev/null 2>&1 && py -c "import sys" >/dev/null 2>&1; then
+  py scripts/pre_commit_preflight.py "$@"
+else
+  echo "Warning: No working Python interpreter found. Skipping Pre-Commit hook checks." >&2
+  exit 0
+fi
+"""
 
     try:
-        # Copy the pre-commit script to the .git/hooks directory
-        shutil.copy(source_path, target_path)
-        print(f"Copied hook to {target_path}")
+        # Write the pre-commit wrapper script
+        with open(target_path, "w", newline="\n", encoding="utf-8") as f:
+            f.write(hook_content)
+        print(f"Created hook wrapper at {target_path}")
 
         # Make it executable
         if os.name == 'posix':
