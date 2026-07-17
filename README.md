@@ -1,6 +1,6 @@
 # Agentic Engineering Standards
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Status: Release Ready](https://img.shields.io/badge/status-active-success.svg)](#)
 
 A provider-agnostic, developer-first framework designed to guide AI coding assistants (such as Claude, Gemini, Cursor, Windsurf, and Copilot) to produce robust, secure, and well-verified software.
@@ -13,7 +13,7 @@ By loading these standards, your AI coding assistant is constrained to follow a 
 
 ```
 ├── README.md               <- This guide
-├── LICENSE                 <- MIT License
+├── LICENSE                 <- Apache 2.0 License
 ├── .gitignore              <- Excludes private local profiles
 ├── SKILL.md                <- Gemini Skill entrypoint
 ├── .cursorrules            <- Cursor editor rules
@@ -75,4 +75,4 @@ Contributions are welcome! Please open an issue or submit a pull request if you 
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the Apache 2.0 License - see the [LICENSE](LICENSE) file for details.
