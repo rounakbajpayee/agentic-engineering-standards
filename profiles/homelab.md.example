@@ -1,0 +1,37 @@
+# Profile: Homelab Environment Specifications (Example)
+
+This profile maps the generic operational tiers defined in `/core/ENGINEERING_STANDARD.md` to the concrete infrastructure tools, networking, and security rules deployed in the personal homelab.
+
+---
+
+## 1. Environment Mappings
+
+### LOCAL_PRIVATE (Private Mesh VPN / LAN)
+- **Mesh Provider**: **Tailscale** overlay network.
+- **Access Control**: Single-factor or cookie-persistent access. Multi-step MFA loops (e.g. repeated TOTP challenges) are explicitly banned on daily casual pathways (media playback, streaming, and casual dashboard viewing).
+- **Binding**: Administrative services must bind exclusively to local LAN interfaces or private Tailscale IPs.
+
+### EDGE_PUBLIC (Self-Managed Edge Ingress)
+- **Ingress Controller**: **Traefik** Reverse Proxy.
+- **Proxy Tunnels**: **Cloudflare Tunnels** (`cloudflared`). Arbitrary inbound router ports (80/443 forwarding) are forbidden.
+- **Identity Provider (IdP)**: **Authelia** enforcing Multi-Factor Authentication (MFA) via phish-resistant WebAuthn (security keys) or TOTP for all external requests.
+- **Anti-Lockout Protection**: **Fail2ban** or **CrowdSec** with a static whitelist containing local LAN subnets and Tailscale IP ranges (`100.64.0.0/10`).
+
+---
+
+## 2. Infrastructure Standards
+
+### Automated SSL Standard (LOCAL_PRIVATE)
+- Provisioning certificates is managed via Traefik's built-in ACME engine.
+- Must use the **DNS-01 challenge** integrated with the **Cloudflare DNS API Token** (HTTP-01 challenge is forbidden as it requires open router ports).
+- Self-signed certificates are forbidden on user-facing services.
+
+### Data Resilience Standard (3-2-1-1 Backup Blueprint)
+- **Primary Storage**: Local SSD/NVMe storage.
+- **Offsite Backup**: Encrypted offsite backups using `restic` or `kopia` shipped to a **Backblaze B2** object store.
+- **Immutable Snapshot**: Backblaze B2 Bucket Lock (Object Lock) configured for append-only storage.
+- **Drill Cadence**: Validate restoring from Backblaze B2 every quarter.
+
+### Ephemeral Container Recycling
+- All stateful docker containers must declare memory/CPU limits in `docker-compose.yml`.
+-ephemeral or stateless containers must enforce a 24-hour recycling schedule (e.g., via scheduled cron triggers or container updates) to purge runtime memory drift.

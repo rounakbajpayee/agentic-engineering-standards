@@ -1,0 +1,19 @@
+# OS files
+.DS_Store
+Thumbs.db
+db.lock
+*.tmp
+
+# IDE files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Local/Private profiles (users can copy .example to make their own private rules)
+profiles/homelab.md
+profiles/*
+!profiles/*.example

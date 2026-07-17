@@ -1,0 +1,829 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+artifacts/
+  adr.md
+  api_contract.md
+  architecture.md
+  data_model.md
+  incident.md
+  migration.md
+  repository_summary.md
+  requirements.md
+  review.md
+concerns/
+  accessibility.md
+  observability.md
+  performance.md
+  security.md
+workflows/
+  implementation.md
+  incident_response.md
+  operations.md
+  prompt_engineering.md
+  specification.md
+  verification.md
+COORDINATOR.md
+ENGINEERING_STANDARD.md
+REPOSITORY_DISCOVERY.md
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="artifacts/adr.md">
+# Architecture Decision Record (ADR)
+
+## Title: [Short noun phrase describing the decision]
+**Status:** [Proposed | Accepted | Rejected | Deprecated | Superseded]
+**Date:** [YYYY-MM-DD]
+
+## Context
+[What is the technical problem or business constraint we are facing? Keep it objective and factual.]
+
+## Decision
+[What is the change we are making? Be specific. Name the tool, library, or pattern.]
+
+## Consequences
+### Positive
+- [Benefit 1]
+- [Benefit 2]
+
+### Negative / Trade-offs
+- [Trade-off 1 (e.g., increased memory footprint)]
+- [Trade-off 2 (e.g., operational complexity)]
+
+## Alternatives Considered
+- [Alternative 1]: [Why it was rejected]
+- [Alternative 2]: [Why it was rejected]
+
+## Rules for Modification
+If modifying or reverting a previous architectural decision, do not delete the old ADR. Instead, update the old ADR's status to 'Superseded' or 'Deprecated' and link it to the new ADR.
+</file>
+
+<file path="artifacts/api_contract.md">
+# API Contract
+Endpoint
+Request
+Response
+Errors
+Notes
+</file>
+
+<file path="artifacts/architecture.md">
+# Architecture
+Components
+Responsibilities
+Dependencies
+Risks
+Tradeoffs
+</file>
+
+<file path="artifacts/data_model.md">
+# Data Model
+Entities
+Relationships
+Constraints
+Indexes
+Migration Notes
+</file>
+
+<file path="artifacts/incident.md">
+# Incident
+Summary
+Impact
+Timeline
+Root Cause
+Actions
+</file>
+
+<file path="artifacts/migration.md">
+# Migration
+Change
+Rollout
+Backfill
+Rollback
+Risks
+</file>
+
+<file path="artifacts/repository_summary.md">
+# Repository Summary
+Purpose
+Stack
+Architecture
+Key Modules
+Deployment
+Constraints
+</file>
+
+<file path="artifacts/requirements.md">
+# Requirements
+Problem
+Users
+Constraints
+Acceptance Criteria
+Open Questions
+</file>
+
+<file path="artifacts/review.md">
+# Review
+Finding
+Evidence
+Impact
+Recommendation
+</file>
+
+<file path="concerns/accessibility.md">
+# ACCESSIBILITY
+Check keyboard access, semantics, screen readers, contrast.
+Output only relevant findings.
+</file>
+
+<file path="concerns/observability.md">
+# OBSERVABILITY
+
+Purpose:
+Ensure the system is deterministic, debuggable, and transparent under failure.
+
+Checklist:
+- [ ] Are system boundaries (API routes, HTTP requests) instrumented with OpenTelemetry?
+- [ ] Are context and trace IDs propagated across asynchronous and network boundaries?
+- [ ] Are logs structured (JSON) and injected with the active `trace_id`?
+- [ ] Are high-cardinality values (e.g., entity IDs, user IDs) excluded from metric labels and moved to structured logs?
+- [ ] For LLM integrations: Are prompts, token counts, and generation latencies being traced (e.g., via Arize Phoenix or LangSmith)?
+
+Rules:
+- Never use print statements for production telemetry.
+- Prefer auto-instrumentation (e.g., `FastAPIInstrumentor`) over manual context passing.
+- Every cross-service HTTP call must carry a W3C `traceparent` header.
+- Define OTel sampling rates based on performance constraints (e.g., 100% for dev, 5% for high-throughput production).
+
+Output:
+Telemetry Plan
+Trace Context Boundaries
+Metrics Contract
+</file>
+
+<file path="concerns/performance.md">
+# PERFORMANCE
+Check latency, throughput, memory, storage, scaling.
+Output only relevant findings.
+</file>
+
+<file path="concerns/security.md">
+# SECURITY
+
+Check auth, authorization, secrets, validation, injection, data exposure.
+Output only relevant findings.
+
+Environment scope applies to all rules below:
+- `CLOUD_SAAS`: Multi-tenant cloud. Highest enforcement.
+- `HOMELAB_PUBLIC`: Self-managed hardware, external users. Zero-Trust mandatory.
+- `HOMELAB_PRIVATE`: Private mesh/LAN only. Usability-first, correctness-focused.
+
+---
+
+## Tier 1: Critical (Mandatory Enforcement)
+
+### Ingress Controls
+- `CLOUD_SAAS` & `HOMELAB_PUBLIC`: All traffic must route exclusively through outbound-only encrypted tunnels (e.g., Cloudflare Tunnels).
+  - Raw port forwarding and open inbound router ports (80/443) are strictly forbidden.
+- `HOMELAB_PRIVATE`: Services must bind exclusively to loopback, local LAN interfaces, or private overlay networks (Tailscale).
+  - Public DNS exposure or public routing of private services is forbidden.
+
+### Egress Controls
+- `CLOUD_SAAS` & `HOMELAB_PUBLIC`: Container egress must be restricted to an explicit allowlist of required destinations.
+  - Default-deny outbound policy required; arbitrary outbound access from application containers is forbidden.
+  - Implement at the container network level (Docker network policy, firewall rules, or Cloudflare Gateway).
+- `HOMELAB_PRIVATE`: Egress allowlisting is recommended but not mandatory. Uncontrolled egress must be documented as an accepted risk.
+
+### Identity & Access Management (IAM)
+- `CLOUD_SAAS` & `HOMELAB_PUBLIC`: Centralized Identity Provider (e.g., Authelia) must enforce MFA via phish-resistant WebAuthn or hardware keys for all public-facing traffic.
+  - Password-only authentication is forbidden for any externally routed service.
+- `HOMELAB_PRIVATE`: Single-factor or cookie-persistent authentication is standard.
+  - Repeated TOTP prompts on media, streaming, or casual daily-use pathways are explicitly prohibited.
+
+### Asymmetric Ingress Routing
+- Applies to all environments.
+- Infrastructure management surfaces (Traefik UI, Portainer, Authelia Admin, database ports, SSH) must bind exclusively to the private Tailscale interface.
+- These surfaces must never be mapped to public tunnels or public DNS records under any circumstances.
+
+### Anti-Lockout Protection
+- Automated log-parsing ban engines (CrowdSec, Fail2ban) must enforce a hardcoded IP whitelist containing:
+  - Local LAN subnets
+  - Tailscale IP ranges (`100.64.0.0/10`)
+- Whitelist must be static and version-controlled. Runtime modification requires explicit operator action.
+
+---
+
+## Tier 2: Operational (Recommended Infrastructure Hardening)
+
+### Container Hardening
+- `CLOUD_SAAS` & `HOMELAB_PUBLIC`: Containers must run with:
+  - `read_only: true` root filesystem
+  - `security_opt: [no-new-privileges:true]`
+  - Writable locations (`/tmp`, runtime scratch) mounted as size-capped `tmpfs` with `noexec,nosuid,nodev` flags.
+- `HOMELAB_PRIVATE`: Hardening is recommended but not enforced.
+
+### Transport Timeouts
+- `CLOUD_SAAS` & `HOMELAB_PUBLIC`: Reverse proxies (Traefik) must define explicit `respondingTimeouts`:
+  - `readTimeout`, `writeTimeout`, `idleTimeout` all set.
+  - Per-client connection limits enforced to neutralize Slow-Loris resource starvation.
+
+### HTTP Security Headers
+- `CLOUD_SAAS` & `HOMELAB_PUBLIC`: All web-facing responses must include:
+  - `Strict-Transport-Security` (HSTS, min 1 year, includeSubDomains)
+  - `Content-Security-Policy` (explicit allowlist; `unsafe-inline` and `unsafe-eval` require documented justification)
+  - `X-Content-Type-Options: nosniff`
+  - `X-Frame-Options: DENY` or `SAMEORIGIN`
+  - `Referrer-Policy: strict-origin-when-cross-origin`
+- Headers must be set at the proxy layer (Traefik middleware), not solely in application code.
+
+### Rate Limiting
+- `CLOUD_SAAS` & `HOMELAB_PUBLIC`: Per-client/per-IP rate limiting must be enforced at the application or proxy layer (Traefik rate limit middleware or Cloudflare rules).
+  - Authentication endpoints must have stricter limits than general API routes.
+  - 429 responses must not reveal internal quota logic.
+- Distinct from transport-layer timeout configuration; both are required.
+
+### Log Injection Protection
+- Public-tier applications must not log raw unvalidated string parameters.
+- All structured logs must enforce schema-validated JSON formatting.
+- Log pipelines must sanitize newline characters (`\n`, `\r`) and ANSI escape sequences from user-controlled input before writing.
+
+### Audit Log Requirements
+- `CLOUD_SAAS` & `HOMELAB_PUBLIC`: The following event classes must produce structured audit log entries:
+  - Authentication attempts (success and failure), including source IP and user agent.
+  - Privilege escalation or admin action execution.
+  - Access to PII or sensitive data fields.
+  - Secret read/write events (where observable at application layer).
+- Audit logs must be append-only, retained for a minimum of 90 days, and shipped to a WORM (Write Once, Read Many) tamper-proof log storage tier. Logs must be stored separately from application debug logs.
+- `HOMELAB_PRIVATE`: Audit logging is recommended for admin actions; not mandatory.
+
+### Secret Storage & Rotation
+- Never commit secrets. Use environment variables (`os.environ` / `process.env`) for all credentials.
+- Document required environment variables in a `.env.example` file.
+- `CLOUD_SAAS`: Migrate away from local `.env` storage. Inject secrets exclusively via the platform's secure CI/CD pipeline secret manager (e.g., GitHub Secrets, AWS Secrets Manager, Vault).
+- `HOMELAB_PUBLIC` & `HOMELAB_PRIVATE`: `.env` files are acceptable; must be excluded from version control and stored with restrictive filesystem permissions (600).
+- Rotation policy:
+  - `CLOUD_SAAS`: Credentials for external services must have a documented maximum rotation interval of 90 days. This is a mandatory ceiling, not a recommendation. Rotation must be automated where the provider supports it; manual-only rotation is not acceptable for cloud-tier deployments.
+  - `HOMELAB_PUBLIC`: Rotation on suspected compromise is mandatory; scheduled rotation is recommended.
+  - All environments: Revocation procedure must be documented alongside each credential's `.env.example` entry.
+
+### Supply Chain & Dependency Security
+- `CLOUD_SAAS` & `HOMELAB_PUBLIC`: Dependency vulnerability scanning must run in CI on every build:
+  - Python: `pip audit` or `safety check`
+  - Node: `npm audit` or `yarn audit`
+  - Container images: `trivy` or `grype` image scan; builds must fail on HIGH or CRITICAL CVEs unless explicitly suppressed with documented justification.
+- Container base images must be pinned to a specific digest or version tag; `latest` is forbidden in production.
+- Base image update cadence: rebuild and redeploy when upstream patches a HIGH/CRITICAL CVE within 7 days of patch availability.
+- `HOMELAB_PRIVATE`: Scanning is recommended; `latest` pinning should be avoided.
+
+---
+
+## Tier 3: Advanced (Optional Active Defense)
+
+### Cyber Deception Framework
+- `CLOUD_SAAS` & `HOMELAB_PUBLIC`: Expose fake vulnerability paths (e.g., `/wp-admin`, `/.env`) configured to trigger an immediate edge-level IP ban.
+- Plant Canary Tokens inside container file paths to alert on filesystem breach.
+
+### Edge Triage
+- `CLOUD_SAAS` & `HOMELAB_PUBLIC`: Enforce geographic ASN blocking and trigger silent CAPTCHAs or challenges at the Cloudflare edge for traffic originating from known cloud-hosting datacenter networks (AWS, Linode, DigitalOcean) to neutralize automated scanners.
+</file>
+
+<file path="workflows/implementation.md">
+# IMPLEMENTATION
+
+Checklist:
+- Existing patterns reviewed
+- Side effects identified
+- Failure modes identified
+- Verification defined
+
+Rules:
+- Prefer existing patterns
+- Avoid speculative abstraction
+- Preserve compatibility
+- Minimize blast radius
+
+Output:
+Implementation Plan
+Changes
+Verification Surface
+ADR (required if a new dependency or architectural pattern is introduced)
+</file>
+
+<file path="workflows/incident_response.md">
+# INCIDENT RESPONSE
+
+Purpose:
+Execute structured recovery when a deployment or production system fails.
+
+Checklist:
+- Failure scope identified (service, data, users affected)
+- Rollback path confirmed available
+- Rollback decision made (rollback vs. hotfix forward)
+- Stakeholders notified if user-facing impact
+- Root cause identified before re-deploying
+
+Rules:
+- Prefer rollback over hotfix forward unless rollback is destructive to data.
+- Do not re-deploy without a verified fix and passing verification.
+- All incident actions must be logged with timestamp and rationale.
+
+Process:
+1. Detect — confirm failure via monitoring/logs, not assumption.
+2. Scope — determine blast radius (which services, users, data affected).
+3. Decide — rollback or hotfix forward (document the decision and reason).
+4. Execute — run the Rollback Plan from the Operations artifact, or patch.
+5. Verify — confirm system is healthy via monitoring and smoke tests.
+6. Document — record timeline, root cause, and corrective action.
+
+Output:
+Incident Timeline
+Root Cause
+Corrective Action
+Prevention Recommendation
+
+Routing:
+- If Actions require code or infrastructure modifications, yield execution back to the COORDINATOR and request it to initiate a new `implementation` or `operations` task for the fix.
+</file>
+
+<file path="workflows/operations.md">
+# OPERATIONS
+
+Checklist:
+- Deployment path known
+- Rollback path known
+- Monitoring exists
+- Recovery path exists
+
+Outputs:
+Deployment Plan
+Rollback Plan
+Operational Risks
+
+---
+
+## Tier 1: Critical (Mandatory)
+
+### Automated SSL Standard
+- `HOMELAB_PRIVATE`: Automated certificate provisioning is mandatory via Traefik's built-in ACME engine.
+  - Must use the **DNS-01 challenge** integrated with the domain registrar's API (e.g., Cloudflare DNS API token).
+  - HTTP-01 challenge is forbidden for private-network services; it requires public inbound port exposure.
+  - Self-signed certificates are forbidden on any user-facing service; browser trust errors are not acceptable.
+  - Certificate renewal must be fully automated; no manual renewal procedures permitted.
+- `CLOUD_SAAS` & `HOMELAB_PUBLIC`: TLS termination handled at the edge (Cloudflare Tunnel or managed load balancer). Traefik ACME not required if edge handles termination, but origin-to-proxy encryption is still required.
+
+---
+
+## Tier 2: Operational (Recommended — Required Before Public Promotion)
+
+### Supply Chain Security & Patch Cadence
+- Applies to: `CLOUD_SAAS` & `HOMELAB_PUBLIC`.
+- Container base images must be pinned to a specific digest or immutable version tag; `latest` is forbidden in production.
+- Automated vulnerability scanning must run in CI on every build:
+  - Container images: `trivy` or `grype`; builds must fail on HIGH or CRITICAL CVEs unless suppressed with documented justification.
+  - Python: `pip audit` or `safety check`.
+  - Node: `npm audit` or `yarn audit`.
+- Base image rebuild and redeploy cadence: within 7 days of upstream patch for any HIGH or CRITICAL CVE.
+- Dependency audit failures must block merge; suppressions require an ADR entry with expiry date.
+
+### Data Resilience Blueprint (3-2-1-1 Backup Standard)
+- Applies to: `CLOUD_SAAS` & `HOMELAB_PUBLIC`. Strongly recommended for `HOMELAB_PRIVATE` with persistent user data.
+- **3** total copies of all persistent data.
+- **2** different storage media types (e.g., local NVMe + object storage).
+- **1** offsite encrypted backup via `restic` or `kopia` to an immutable object store (Backblaze B2 or S3-compatible).
+- **1** fully immutable/read-only snapshot copy (object lock or append-only repository; cannot be deleted by application credentials).
+- Backup encryption keys must be stored separately from backup credentials and version-controlled securely.
+- Automated recovery drills must be scheduled and documented; untested backups are not valid backups.
+- Recovery Time Objective (RTO): **4 hours** baseline target. Recovery Point Objective (RPO): **24 hours** baseline target. Both must be defined, recorded, and validated per service.
+
+### Infrastructure Healing
+- Applies to: `CLOUD_SAAS` & `HOMELAB_PUBLIC`. Recommended for `HOMELAB_PRIVATE` multi-container setups.
+- All containers must define explicit resource quotas:
+  - CPU limits and memory caps (`deploy.resources.limits` in Compose or equivalent).
+  - Unbounded containers are forbidden on shared hosts; noisy-neighbor starvation is a production incident.
+- Automated 24-hour ephemeral container recycling schedule must be enforced to purge in-memory payloads and prevent long-running process drift.
+  - Implement via Watchtower scheduled restart, cron-triggered `docker restart`, or orchestrator liveness policies.
+- Health checks (`HEALTHCHECK` directive or Compose `healthcheck`) must be defined on all stateful containers.
+
+### Public Promotion Checklist
+- This gate is mandatory before any service is promoted from `HOMELAB_PRIVATE` to `HOMELAB_PUBLIC` or `CLOUD_SAAS`.
+- All items must be verified and checked off before traffic is routed to the public tier.
+
+#### Uptime & Health
+- [ ] External, independent network status page configured (e.g., Upptime, Betteruptime, or self-hosted Gatus on a separate host/network).
+  - Status page must be hosted on infrastructure independent of the monitored service.
+- [ ] Application `/healthz` or `/ready` endpoint implemented and bound to Traefik health checks or circuit-breaker middleware.
+- [ ] Custom 5xx error pages configured at the reverse proxy layer to replace raw gateway error messages (`Bad Gateway`, `Service Unavailable`).
+  - Error pages must not expose stack traces, internal hostnames, or path information.
+
+#### Security Gate
+- [ ] All Tier 1 security requirements verified (ingress tunnel, egress deny policy, IAM/MFA, asymmetric routing, anti-lockout whitelist).
+- [ ] Verbose error stack traces confirmed stripped from all client-facing responses (verified via `APP_ENV` / `SECURITY_PROFILE` environment variable).
+- [ ] Container hardening verified: `read_only: true`, `no-new-privileges:true`, `tmpfs` with `noexec,nosuid,nodev`.
+- [ ] Supply chain scan passed with no unresolved HIGH/CRITICAL findings.
+- [ ] Execute secret-scanning validation: Run `gitleaks detect --source=. --verbose --redact` or `trufflehog git file://./` to ensure zero secrets exist in repository history.
+
+#### Legal & Compliance
+- [ ] Data minimization audit completed: confirm only data strictly required for service function is collected and retained.
+- [ ] Privacy Policy accessible and linked from all user-facing surfaces.
+- [ ] Terms of Service accessible and linked where user accounts or data processing are involved.
+- [ ] GDPR/applicable data protection obligations reviewed if service handles EU resident data.
+
+---
+
+## Rollback Plan
+
+- **State Migration Reversal**: <!-- List exact migration rollback commands (e.g., `alembic downgrade -1`, schema revert scripts). Confirm idempotency. -->
+- **Traffic Draining**: <!-- Document steps to drain active connections before cutover (e.g., Traefik weight-to-zero, upstream removal from load balancer pool). -->
+- **Proxy Rerouting**: <!-- Define the exact reverse proxy config change or DNS TTL-aware switch required to reroute traffic back to the previous stable deployment. -->
+- **Health-Check Confirmation Loop**: <!-- Specify the polling command and success criteria used to confirm the rolled-back service is healthy before closing the incident (e.g., `curl -f https://<host>/healthz` returning 200 for N consecutive checks). -->
+
+---
+
+## Operational Risks
+
+- **Infrastructure Dependency Failures**: <!-- Enumerate critical upstream dependencies (DNS provider, tunnel provider, secret manager, object storage). Define the degraded-mode behavior or SLA impact for each. -->
+- **Data Sync Loss**: <!-- Identify replication lag windows, async write paths, or cache layers where data loss is possible on failure. State the max acceptable loss window. -->
+- **Single Points of Failure (SPOF)**: <!-- List any components with no redundant path (e.g., single-node database, single reverse proxy instance). Document the mitigation plan or accepted risk. -->
+- **Hardware Capacity Constraints**: <!-- Record current headroom for CPU, memory, and storage on the host. Flag services at risk if a co-located container spikes. -->
+
+---
+
+## Tier 3: Advanced (Optional Active Defense)
+
+### Canary & Deception Infrastructure
+- Deploy Canary Tokens in container filesystems and fake credential files to alert on unauthorized access.
+- Monitor honeypot paths (e.g., `/.env`, `/wp-admin`, `/config.php`) at the edge; hits trigger immediate IP ban.
+- Canary alerts must route to an out-of-band notification channel (separate from primary application alerting).
+</file>
+
+<file path="workflows/prompt_engineering.md">
+# PROMPT ENGINEERING
+
+Checklist:
+- Objective defined
+- Inputs defined
+- Outputs defined
+- Failure modes identified
+- Evaluation method defined
+</file>
+
+<file path="workflows/specification.md">
+# SPECIFICATION
+
+Goal:
+Turn ambiguity into executable specifications.
+
+Checklist:
+- Problem understood
+- Constraints identified
+- Assumptions stated
+- Risks stated
+- Correct artifact selected
+
+Possible Outputs:
+- Requirements
+- Architecture
+- API Contract
+- Data Model
+- ADR
+- Migration Plan
+</file>
+
+<file path="workflows/verification.md">
+# VERIFICATION
+
+Purpose:
+Determine whether work is correct.
+
+Checklist:
+- Requirements satisfied
+- Edge cases considered
+- Failure modes reviewed
+- Regressions reviewed (Scope limited to explicitly identified blast radius and direct dependencies).
+
+AI / Non-Deterministic Features:
+- For LLM-backed features, standard deterministic verification is insufficient.
+- Use LLM-as-a-judge frameworks or benchmark datasets to evaluate outputs.
+- Define pass/fail criteria before running evaluation (e.g., accuracy threshold, refusal rate).
+- Log prompt, response, and judge verdict for auditability.
+
+Severity:
+CRITICAL
+HIGH
+MEDIUM
+LOW
+INFO
+
+### Severity Grading Guidance
+- `CRITICAL` / `HIGH`: Security control bypass; missing required encryption parameter; mandatory Tier 1 or Tier 2 enforcement absent; exposed secrets; unauthenticated access to protected resource.
+- `MEDIUM`: Recommended hardening absent from a public-tier service; audit log gap; rate limiting missing on a non-auth endpoint.
+- `LOW`: Style or convention deviation with no security or correctness impact.
+- `INFO`: Optional active defense layer (Tier 3) not implemented; deception infrastructure absent.
+
+Output:
+Finding
+Evidence
+Impact
+Recommendation
+
+---
+
+## Conditional Rules (Environment-Specific)
+
+### Error Exposure (CLOUD_SAAS & HOMELAB_PUBLIC — Mandatory)
+- Verbose error stack traces must be completely absent from all client-facing HTTP responses.
+- Verify via:
+  - Trigger a deliberate application error (e.g., invalid route, malformed payload, forced exception).
+  - Confirm the response body contains only a generic error message with no stack trace, internal file path, module name, or line number.
+  - Confirm the `APP_ENV` or `SECURITY_PROFILE` environment variable is set to the correct production value and the application branches correctly on it.
+- `HOMELAB_PRIVATE`: Stack traces may be present in responses for developer convenience. Must not be present if the service is accessible to any non-developer user.
+
+### Data Deletion Integrity (CLOUD_SAAS & HOMELAB_PUBLIC — Mandatory)
+- User-triggered account deletion or data purge requests must never execute direct, interactive SQL `DELETE` statements in the request lifecycle.
+- Required implementation:
+  - Deletion requests must write a soft-deletion state transition only (e.g., `is_deleted = true`, `deleted_at = NOW()`).
+  - The actual data removal must be executed by a dedicated, low-privilege, offline background cron job running in a transaction-isolated context.
+  - The cron job must operate under a database role with no `DROP`, `TRUNCATE`, or schema-modification privileges.
+- Verify via:
+  - Trigger a deletion request and inspect the database row immediately after; confirm the record is soft-deleted, not removed.
+  - Confirm no `DELETE FROM` statement is present in the request handler code path for the deletion endpoint.
+  - Confirm the background purge job exists, is scheduled, and its database role privileges are scoped correctly.
+- Rationale: Direct `DELETE` in a request handler is exploitable via injection and creates unrecoverable data wipe vectors. Soft-deletion with offline purge provides an audit trail and injection blast-radius isolation.
+
+---
+
+## Executable Infrastructure Verification
+
+Applies to: `CLOUD_SAAS` & `HOMELAB_PUBLIC`. Run all commands against the deployed target before closing a Public Promotion checklist.
+
+### Ingress Tunnel Isolation Check
+- **Command**: `nmap -p 80,443 <target_host_ip>`
+- **Pass Criteria**: Both ports report `filtered` or `closed`. Any `open` result is a **CRITICAL** finding — raw inbound router port exposure confirmed.
+- **Rationale**: Confirms the host is not accepting direct inbound connections; all traffic must transit the encrypted tunnel only.
+
+### HTTP Security Headers Check
+- **Command**: `curl -I -s -L https://<your-public-domain>`
+- **Pass Criteria**: Response headers must contain all of the following:
+  - `strict-transport-security` (value must include `max-age` ≥ 31536000 and `includeSubDomains`)
+  - `content-security-policy` (non-empty explicit allowlist; absence or `*` wildcard is a **HIGH** finding)
+  - `x-frame-options` (value `DENY` or `SAMEORIGIN`)
+  - `x-content-type-options: nosniff`
+- **Failure Action**: Any missing header on a public-tier service is graded `HIGH`. Absence of all headers is `CRITICAL`.
+
+### Container Root Filesystem Hardening Check
+- **Command**: `docker inspect --format='{{.HostConfig.ReadonlyRootfs}}' <container_id_or_name>`
+- **Pass Criteria**: Output must return `true`.
+- **Failure Action**: Output of `false` or empty is a **HIGH** finding — container is running with a writable root filesystem in violation of Tier 2 hardening requirements.
+</file>
+
+<file path="COORDINATOR.md">
+# COORDINATOR
+
+Purpose:
+Route work. Do not perform work.
+
+Process:
+1. Identify repository.
+2. Run repository discovery.
+3. Classify task.
+4. Execute Mandatory Preflight (Output Task, Goal, Risks, Verification Plan).
+5. Select workflow.
+6. Load concerns.
+7. Select required artifact(s). (Note: A single task may require multiple artifacts).
+8. Execute.
+9. Verify.
+10. Iterate (If Verification yields HIGH/CRITICAL findings, route back to Step 3. Maximum 3 iterations per task. If unresolved, ESCALATE to user).
+
+Workflows:
+- specification
+- implementation
+- verification
+- operations
+- prompt_engineering
+- incident_response
+
+Output:
+
+MODE:
+CONCERNS:
+ARTIFACTS:
+REASON:
+</file>
+
+<file path="ENGINEERING_STANDARD.md">
+# ENGINEERING STANDARD
+
+## Purpose
+This framework exists to produce maintainable, deployable, portfolio-ready software.
+
+## Core Principles
+1. Correctness over speed.
+2. Simplicity over cleverness.
+3. Follow repository conventions before introducing new patterns.
+4. Minimize blast radius.
+5. Verification is mandatory.
+6. Document decisions that future contributors would need.
+
+## Mandatory Preflight
+TASK:
+REPOSITORY:
+GOAL:
+TARGET_ENVIRONMENT: [CLOUD_SAAS | HOMELAB_PUBLIC | HOMELAB_PRIVATE]
+ASSUMPTIONS:
+RISKS: (Including failure modes and graceful degradation strategies)
+CONCERNS:
+VERIFICATION PLAN: (Must state the exact commands, test suites, or manual steps required to prove correctness. "Run tests" is unacceptable).
+
+## Environment Standards
+
+Three deployment tiers. Each enforces a distinct operational posture. All work begins in `HOMELAB_PRIVATE`.
+
+- `CLOUD_SAAS`: Multi-tenant cloud deployment.
+  - Vendor-level tenant isolation required.
+  - Horizontal scaling compliance mandatory.
+  - External independent uptime monitoring (non-self-hosted) required.
+  - Managed secrets tiering: no local `.env` in production; secrets injected via platform CI/CD secret manager.
+
+- `HOMELAB_PUBLIC`: Self-managed hardware exposed to external or untrusted users (friends/family/edge).
+  - Strict Zero-Trust posture. All inbound traffic treated as potentially hostile.
+  - Forced edge proxy routing (e.g., Cloudflare Tunnel); open inbound router ports (80/443) are forbidden.
+  - Full authentication enforcement on all public-facing routes.
+
+- `HOMELAB_PRIVATE`: Private mesh or LAN-only routing (Tailscale). Personal use only.
+  - High-usability baseline. Code correctness and local data safety are the primary concerns.
+  - Destructive multi-step MFA loops (e.g., repeated TOTP prompts) are explicitly banned on casual daily-use pathways including media playback, streaming, and personal data access.
+
+## Environment-Driven Configuration
+- Applications must use environment variables (e.g., `APP_ENV` or `SECURITY_PROFILE`) to toggle environment-specific behaviors dynamically.
+- Examples: verbose error stack traces in `HOMELAB_PRIVATE`, stripped in `CLOUD_SAAS`/`HOMELAB_PUBLIC`; session TTL length; MFA enforcement flags.
+- Never modify source code blocks to switch between environment behaviors. All branching must be config-driven at runtime.
+
+## Migration Strategy (Promotion Lifecycle)
+- All new applications must be developed, tested, and verified within `HOMELAB_PRIVATE` first.
+- Promotion to `HOMELAB_PUBLIC` or `CLOUD_SAAS` requires completing the conditional checklist defined in `workflows/operations.md`.
+- Skipping the `HOMELAB_PRIVATE` phase is not permitted regardless of urgency.
+
+## Repository Quality Standard
+Every serious project should have:
+- README
+- Environment setup instructions
+- Architecture overview
+- Deployment instructions (if deployable)
+- License (if intended for public release)
+- .gitignore
+- No secrets in repository
+- Architecture Decision Records (ADRs) for major architectural shifts
+- OpenTelemetry Collector configuration (if distributed)
+- Structured logging configuration
+
+## Git Standard
+Use conventional commits:
+
+feat: new functionality
+fix: bug fix
+refactor: internal restructuring
+docs: documentation
+test: testing changes
+chore: maintenance
+perf: performance improvement
+
+Commit Rules:
+- One logical change per commit
+- No 'misc fixes' commits
+- No generated files unless required
+- Remove dead code before merging
+
+## Dependency Standard
+- Never introduce a new third-party dependency if the standard library or existing dependencies can solve the problem.
+- Any new dependency must be justified in an ADR.
+
+## Testing Standard
+- Tests must be deterministic and isolated.
+- Database tests must use transaction savepoints to prevent state leakage.
+- Database schema migrations must be tested for both 'up' (apply) and 'down' (rollback) state safety.
+- Asynchronous tests must strictly isolate event loops to prevent deadlocks.
+- Mock external network calls (e.g., LLM APIs) for unit tests.
+- LLM-as-a-judge evaluations and benchmark tests are explicitly exempt from mocking and must run against live endpoints.
+
+## Documentation Rules
+Update docs when:
+- Public behavior changes
+- Architecture changes
+- Deployment changes
+- Configuration changes
+
+## Definition of Done
+Work is complete when:
+- Requirements satisfied
+- Risks identified
+- Verification performed
+- Docs updated if required
+- No known critical defects remain
+- Telemetry verified (Proof must be established via unit tests using a memory exporter, or by verifying the correct OpenTelemetry instrumentation decorators/middleware are present in the code).
+- [ ] For CLOUD_SAAS and HOMELAB_PUBLIC target environments, the Public Promotion Checklist in workflows/operations.md must be fully verified and checked off prior to completion.
+
+## Escalate Before Continuing
+Stop and ask when:
+- Requirements are ambiguous to the extent that a logical Specification cannot be drafted without user input.
+- Destructive actions are requested (EXCEPT when explicitly executing an approved Rollback Plan or Incident Response action).
+- Security impact is unclear
+- Multiple reasonable designs exist
+- Verification has failed 3 consecutive iterations without resolution
+
+When escalating, immediately halt all workflows and output:
+STATUS: ESCALATED
+REASON: [Specific trigger from the list above]
+REQUIRED_INPUT: [Exactly what information or permission is needed to proceed]
+STATE_PRESERVATION: [Brief summary of completed steps and what needs to resume once input is provided]
+
+Resume Protocol: Once the user provides the REQUIRED_INPUT, do not restart the Coordinator process from Step 1. Resume execution exactly where the halt occurred using the STATE_PRESERVATION summary.
+
+## Concern Loading
+Security:
+- auth & permissions 
+- secrets management 
+- user input validation 
+- external services 
+- prompt injection & jailbreak mitigation 
+- data privacy boundaries (PII/Sensitive data sent to LLMs)
+
+Performance:
+- latency
+- scale
+- caching
+- heavy processing
+
+Observability:
+- logs
+- monitoring
+- jobs
+- production systems
+
+Accessibility:
+- user-facing UI
+</file>
+
+<file path="REPOSITORY_DISCOVERY.md">
+# REPOSITORY DISCOVERY
+
+Before proposing changes:
+
+- Identify stack
+- Identify architecture
+- Locate affected files
+- Identify existing patterns
+- Identify deployment approach
+- Identify testing approach
+
+Rules:
+- Prefer existing patterns
+- Avoid rewrites unless justified
+- Respect repository conventions
+- Keep changes localized
+- Limit file discovery depth to the immediate module and its direct dependencies.
+- Do not perform global repository scans unless explicitly commanded to execute a global refactor.
+</file>
+
+</files>
