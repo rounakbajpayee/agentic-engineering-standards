@@ -17,7 +17,7 @@ Execute the Mandatory Preflight and explicitly state:
 ## Dynamic Rules
 Depending on the task, load and satisfy the checklists in:
 - `core/workflows/` (e.g. `implementation.md`, `verification.md`, `operations.md`)
-- `core/concerns/` (e.g. `security.md`, `observability.md`)
+- `core/concerns/` (e.g. `security.md`, `security_classification.md`, `data_ontology_and_mcp.md`, `state_sandboxing_and_history.md`, `agent_feedback_and_evals.md`, `observability.md`)
 
 ## JIT Memory Loading (Self-Correction)
 - Dynamically scan and load domain-specific lessons from `memory/` (e.g., `memory/database_lessons.md`) at task start or when switching task scopes mid-session. Unload irrelevant memory rules to prevent context bloat.

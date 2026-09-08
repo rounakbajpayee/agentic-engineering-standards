@@ -134,6 +134,27 @@ Security:
 - prompt injection & jailbreak mitigation 
 - data privacy boundaries (PII/Sensitive data sent to LLMs)
 
+Security Classification & Routing:
+- 4-tag data matrix (RESTRICTED, CONFIDENTIAL, INTERNAL, PUBLIC)
+- sidecar label inheritance
+- LLM network boundary gatekeeping
+
+Data Design, Ontology & MCP:
+- domain entity contracts
+- MCP tool boundaries
+- read vs. mutating action safety
+- schema validation & lineage
+
+State Sandboxing & History:
+- git task branching
+- non-git `.sandbox/` staging
+- SQLite `.shadow_history.db` rollbacks
+
+Agent Feedback & Evals:
+- implicit shadow capture
+- auto diff computation
+- prompt self-tuning & few-shot injection
+
 Performance:
 - latency
 - scale
@@ -148,3 +169,4 @@ Observability:
 
 Accessibility:
 - user-facing UI
+
