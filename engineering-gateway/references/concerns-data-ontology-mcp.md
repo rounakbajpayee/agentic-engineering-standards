@@ -50,7 +50,7 @@ Relationships between disparate domain entities (e.g., *Credit Card Statement* $
   1. **Ground Truth Extraction**: Extract text via local OCR (Tesseract / ocrmypdf) and structured metadata from source applications (e.g. Paperless-ngx, ERP, Git).
   2. **Exact Signature & Vendor Matching**: Scan OCR text and metadata for hard signatures:
      - Exact IP addresses (e.g., `141.148.220.76` $\rightarrow$ `node_edge_web`).
-     - Domain names / hostnames (`home.rounakbajpayee.com` $\rightarrow$ `caddy`).
+     - Domain names / hostnames (`home.example.com` $\rightarrow$ `caddy`).
      - Vendor catalog rules in code (e.g. `Vendor("Oracle Cloud")` $\rightarrow$ VPS hosts).
   3. **Multi-Hop Directed Graph Traversal**: Project relations into a directed graph (`source_id -[PREDICATE]-> target_id`). Store in SQLite WAL `relations` table and embedded graph engines (e.g. KùzuDB) for sub-millisecond Cypher path traversals.
 - **Blast-Radius Calculations**: Systems MUST support deterministic impact analysis (DAG solver) following `DEPENDS_ON`, `HOSTED_ON`, and `PAYS_FOR` edges to answer: *"What breaks if this node, card, or service goes down?"*
