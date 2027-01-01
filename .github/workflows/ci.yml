@@ -15,4 +15,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile Python scripts
-        run: python -m py_compile scripts/*.py
+        run: python -c "import pathlib, py_compile; [py_compile.compile(str(p), doraise=True) for p in pathlib.Path('scripts').glob('*.py')]"
